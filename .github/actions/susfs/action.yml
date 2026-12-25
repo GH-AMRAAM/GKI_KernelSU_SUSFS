@@ -85,6 +85,11 @@ runs:
           echo "ERROR: $UPSTREAM left rejects ($REJ)" >&2
           exit 1
         fi
+        # Fix simonpunk/susfs4ksu 5391c3b9 NULL-deref panic in seccomp_filter_release on android15-6.6
+        if [ "${{ inputs.version }}" = "android15-6.6" ]; then
+          sed -i '/fake->flags |= PF_EXITING;/{N;s/\n[[:space:]]*fake->sighand = NULL;//;}' kernel/policy/app_profile.c
+          grep -n -A 4 'fake->flags |= PF_EXITING' kernel/policy/app_profile.c
+        fi
 
     - name: Pin FinaSU manager as the only trusted manager
       # FinaSU carries its own SUSFS kernel-side glue since 5b83330b
